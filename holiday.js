@@ -18,7 +18,7 @@
     ['night', 'Тиха нощ'],
     ['midnight', 'След полунощ']
   ];
-  let selected = null, banner, particles, audio, track, playing = false, change = 0, lastDate, effectTimer, slowMode = get('motion', true) === false;
+  let selected = null, banner, backdrop, particles, audio, track, playing = false, change = 0, lastDate, effectTimer, slowMode = get('motion', true) === false;
   const savedTrack = get('track', 'bells');
   track = tracks.some(([id]) => id === savedTrack) ? savedTrack : 'bells';
   const storedStars = get('stars', []);
@@ -28,13 +28,16 @@
 
   function animation(type) {
     if (!active() || !effectEnabled()) return;
-    if (type === 'sleigh') {
-      if (particles.querySelector('.lg-sleigh')) return;
-      const el = document.createElement('span');
-      el.className = 'lg-sleigh';
-      el.textContent = '✨ 🎅🛷 🦌 🦌';
+    if (type === 'sleigh' || type === 'elves') {
+      const cls = type === 'sleigh' ? 'lg-sleigh' : 'lg-elf-parade';
+      if (particles.querySelector('.'+cls)) return;
+      const el = document.createElement('img');
+      el.className = cls;
+      el.src = type === 'sleigh' ? 'holiday-sleigh.svg' : 'holiday-elves.svg';
+      el.alt = '';
+      el.draggable = false;
       particles.append(el);
-      setTimeout(() => el.remove(), 6500);
+      setTimeout(() => el.remove(), 6400);
     } else {
       particles.querySelectorAll('.lg-spark').forEach(el => el.remove());
       for (let i=0; i<18; i++) {
@@ -89,11 +92,16 @@
     banner.classList.toggle('lg-new-year', newYear(d));
     banner.querySelector('.lg-banner-title').textContent = newYear(d) ? 'Честита Нова година!' : 'Коледа в Логикон';
     banner.querySelector('.lg-banner-copy').textContent = newYear(d) ? '2027 започва с три финални загадки.' : '24 загадки. Една звезда за всяко решение.';
-    banner.querySelector('[data-sleigh]').textContent = newYear(d) ? '✨ Искри' : '🎅 Шейна';
+    banner.querySelector('[data-spark]').hidden = !newYear(d);
   }
 
   function mount(d) {
     document.body.classList.add('lg-holiday');
+    backdrop = document.createElement('div');
+    backdrop.className = 'lg-holiday-backdrop';
+    backdrop.setAttribute('aria-hidden','true');
+    backdrop.innerHTML = '<span class="lg-winter-left"></span><span class="lg-winter-right"></span>';
+    document.body.prepend(backdrop);
     particles = document.createElement('div');
     particles.className = 'lg-holiday-particles';
     particles.setAttribute('aria-hidden','true');
@@ -115,7 +123,7 @@
       <div class="lg-banner-controls">
         <label><span>Празнична музика</span><select aria-label="Избери празнична мелодия">${tracks.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
         <div class="lg-controls-row"><button type="button" data-music aria-pressed="false"></button></div>
-        <div class="lg-controls-row"><button type="button" data-sleigh></button><button type="button" data-motion aria-pressed="true">❄ Ефекти</button></div>
+        <div class="lg-controls-row"><button type="button" data-sleigh aria-label="Пусни шейната">🎅 Шейна</button><button type="button" data-elves aria-label="Покажи елфите">🎁 Елфи</button><button type="button" data-spark hidden aria-label="Пусни новогодишни искри">✨ Искри</button><button type="button" data-motion aria-pressed="true" aria-label="Движещи се ефекти">❄ Ефекти</button></div>
         <small class="lg-audio-note" role="status"></small>
       </div>`;
     root.before(banner);
@@ -137,13 +145,20 @@
     const setMotionLabel = () => {
       mode.setAttribute('aria-pressed', String(!slowMode && !media.matches));
       mode.disabled = media.matches;
-      banner.querySelector('[data-sleigh]').disabled = slowMode || media.matches;
+      banner.querySelectorAll('[data-sleigh],[data-elves],[data-spark]').forEach(b=>b.disabled=slowMode||media.matches);
     };
     mode.onclick = () => {slowMode = !slowMode; save('motion', !slowMode); setMotionLabel(); showSnow();};
-    banner.querySelector('[data-sleigh]').onclick = () => animation(newYear(today()) ? 'spark' : 'sleigh');
+    banner.querySelector('[data-sleigh]').onclick = () => animation('sleigh');
+    banner.querySelector('[data-elves]').onclick = () => animation('elves');
+    banner.querySelector('[data-spark]').onclick = () => animation('spark');
     media.addEventListener('change', motionChanged);
     setMotionLabel(); syncPlay(); updateBanner(d);
-    effectTimer = setInterval(() => animation(newYear(today()) ? 'spark' : 'sleigh'), 65000);
+    let effectIndex = 0;
+    effectTimer = setInterval(() => {
+      if (!effectEnabled()) return;
+      const sequence = newYear(today()) ? ['sleigh','elves','spark'] : ['sleigh','elves'];
+      animation(sequence[(effectIndex++) % sequence.length]);
+    }, 42000);
     function motionChanged() {if (banner) {setMotionLabel(); showSnow();}}
     banner.stopMediaListener = () => media.removeEventListener('change', motionChanged);
   }
@@ -225,7 +240,7 @@
     } else if (banner) {
       ++change; audio.pause(); playing = false;
       clearInterval(effectTimer); banner.stopMediaListener();
-      banner.remove(); particles.remove(); banner = particles = null;
+      banner.remove(); particles.remove(); backdrop.remove(); banner = particles = backdrop = null;
       document.body.classList.remove('lg-holiday');
       if (root.querySelector('.lg-calendar')) navigate('home');
     }

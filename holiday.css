@@ -69,3 +69,36 @@ body.lg-holiday .eyebrow{border-color:color-mix(in srgb,var(--accent) 45%,transp
 @media(max-width:760px){.lg-calendar-body{grid-template-columns:1fr}.lg-holiday-banner{background-position:right -80px bottom}.lg-holiday-banner::before{background:linear-gradient(90deg,#102e2a 14%,#102e2ac7 65%,#102e2a22 100%)}}
 @media(max-width:490px){.lg-holiday-banner{width:calc(100% - 24px);grid-template-columns:1fr;padding:16px;gap:10px;background-position:right -178px top;background-size:auto 155px}.lg-holiday-banner::before{background:linear-gradient(90deg,#102e2a 10%,#102e2a87 100%)}.lg-banner-controls{grid-template-columns:minmax(0,1fr) auto;align-items:end}.lg-banner-controls .lg-controls-row:nth-last-of-type(1){grid-column:1/-1}.lg-audio-note{grid-column:1/-1}.lg-calendar-head{grid-template-columns:1fr;gap:10px}.lg-doors{gap:5px}.lg-door{min-height:64px}.lg-door strong{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){.lg-holiday-particles{display:none}}
+
+/* Global wallpaper, independent of the current Logikon game. */
+body.lg-holiday{isolation:isolate}
+.lg-holiday-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lg-holiday-backdrop::before{content:'';position:absolute;inset:0;background:url('holiday-toys.svg') repeat;background-size:370px 340px;opacity:.29;mask-image:linear-gradient(90deg,#000 0%,#000b 16%,#0004 46%,#0004 54%,#000b 84%,#000 100%)}
+.lg-winter-left,.lg-winter-right{position:absolute;bottom:0;width:clamp(125px,18vw,276px);background-size:contain;background-position:bottom;background-repeat:no-repeat;aspect-ratio:290/240;opacity:.62}
+.lg-winter-left{left:0;background-image:url('holiday-corner.svg')}
+.lg-winter-right{right:0;background-image:url('holiday-elves.svg')}
+.lg-holiday.light .lg-holiday-backdrop::before{opacity:.24}
+.lg-holiday.light .lg-winter-left,.lg-holiday.light .lg-winter-right{opacity:.5}
+.lg-banner-controls{max-width:330px}
+.lg-banner-controls [hidden]{display:none}
+.lg-controls-row{flex-wrap:wrap}
+.lg-controls-row button{padding-inline:7px}
+.lg-sleigh{width:clamp(170px,32vw,420px);height:auto;top:3.5vh;animation:lg-flight-art 6.35s linear both}
+.lg-elf-parade{position:absolute;width:clamp(100px,18vw,204px);height:auto;right:11px;bottom:7px;filter:drop-shadow(0 6px 12px #112c28aa);animation:lg-elf-art 6.35s ease-in-out both}
+@keyframes lg-flight-art{
+  0%{opacity:0;transform:translate(0,30px) rotate(-8deg)}
+  12%{opacity:.92}
+  44%{transform:translate(calc(44vw + 44%),-7px) rotate(-3deg)}
+  72%{transform:translate(calc(72vw + 72%),11px) rotate(3deg)}
+  90%{opacity:.9}
+  100%{opacity:0;transform:translate(calc(100vw + 100%),20px) rotate(-4deg)}
+}
+@keyframes lg-elf-art{
+  0%,100%{opacity:0;transform:translate(35px,90%) scale(.94)}
+  18%,81%{opacity:1;transform:translate(0,0) scale(1)}
+  30%,57%{transform:translate(0,-7px) rotate(-2deg)}
+  39%,67%{transform:translate(0,0) rotate(1deg)}
+}
+@media(min-width:1450px){.lg-winter-left,.lg-winter-right{opacity:.78}}
+@media(max-width:760px){.lg-holiday-backdrop::before{background-size:270px 248px;opacity:.25;mask-image:linear-gradient(90deg,#000b,#0004 48%,#000b)}.lg-winter-left,.lg-winter-right{opacity:.38}}
+@media(max-width:490px){.lg-banner-controls{max-width:none}.lg-holiday-banner{background-position:right -125px top;background-size:auto 155px}.lg-holiday .lg-winter-left,.lg-holiday .lg-winter-right{width:106px;opacity:.38}}
